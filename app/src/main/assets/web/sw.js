@@ -1,4 +1,4 @@
-const CACHE_NAME = "greenprop-shell-v1";
+const CACHE_NAME = "greenprop-shell-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const SHELL_ASSETS = [
   "./app.js",
   "./manifest.json",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./img/logo.jpg"
 ];
 
 const BYPASS_HOSTS = [

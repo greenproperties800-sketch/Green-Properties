@@ -3,12 +3,157 @@
 
   const ADMIN_EMAIL = "greenproperties800@gmail.com";
   const RECOVERY_PHONES = ["+923008006322", "03008006322", "923008006322"];
+  const DEFAULT_ADMIN_PIN = "800632";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCBOWHUzj4uW44IzA1R60tHECGVdNPOYZE",
+    authDomain: "gen-lang-client-0610026043.firebaseapp.com",
+    projectId: "gen-lang-client-0610026043",
+    storageBucket: "gen-lang-client-0610026043.firebasestorage.app",
+    messagingSenderId: "180236749982",
+    appId: "1:180236749982:android:0f9ebad2063da41f3b3f8f"
+  };
+  const FIRESTORE_DB_ID = "ai-studio-android-greenpro-272b23b3-72fa-4318-9019-17179ace247b";
+
+  const DEFAULT_SEED = {
+    societies: [
+      {
+        id: "al_rehman_garden_phase_2",
+        name: "AL REHMAN GARDEN PHASE 2",
+        city: "Lahore",
+        description: "Premier gated community on Main Sharaqpur Road near Faizpur Interchange M-2 Motorway with underground utilities, grand mosque, and 24/7 security.",
+        comingSoon: false,
+        approvalAuthority: "LDA Approved",
+        nocNumber: "LDA/DMP-II/3248-ARG2",
+        registryOffice: "Al Rehman Developers Transfer Wing, Main Sharaqpur Road, Lahore",
+        helpline: "+923008006322",
+        agentName: "Usman Malik",
+        agentPhone: "+923008006322",
+        agentDesignation: "Senior Society Desk Lead",
+        developedBlocks: ["Block A", "Block B", "Block C", "Block D", "Block E", "Executive Block"],
+        underDevelopedBlocks: ["Block F Extension", "Block G", "Overseas Enclave"],
+        residentialTypes: ["PLOT", "HOUSE"],
+        commercialTypes: ["PLOT", "SHOP", "PLAZA"],
+        residentialSizes: ["3 Marla", "3.5 Marla", "5 Marla", "7 Marla", "10 Marla", "1 Kanal"],
+        commercialSizes: ["2 Marla", "4 Marla", "5 Marla", "8 Marla"]
+      },
+      {
+        id: "lahore_motorway_city",
+        name: "Lahore Motorway City",
+        city: "Lahore",
+        description: "Rapidly developing residential & commercial hub at Kot Abdul Malik / M-2 Motorway Interchange offering developed possession plots and easy installment plans.",
+        comingSoon: false,
+        approvalAuthority: "TMA Approved",
+        nocNumber: "TMA/FS-LMC/1194-2024",
+        registryOffice: "LMC Head Transfer Office, Main Boulevard, Kot Abdul Malik, Lahore",
+        helpline: "+923008006322",
+        agentName: "Hamza Tariq",
+        agentPhone: "+923218006322",
+        agentDesignation: "LMC Verification Officer",
+        developedBlocks: ["A Block", "B Block", "Tulip Block", "Executive Block"],
+        underDevelopedBlocks: ["Jasmine Block", "Rose Extension", "Commercial Broadway"],
+        residentialTypes: ["PLOT", "HOUSE"],
+        commercialTypes: ["PLOT", "SHOP", "PLAZA"],
+        residentialSizes: ["3 Marla", "5 Marla", "8 Marla", "10 Marla", "1 Kanal"],
+        commercialSizes: ["2 Marla", "4 Marla", "8 Marla"]
+      },
+      {
+        id: "dha_lahore",
+        name: "Defence Housing Authority Lahore (DHA)",
+        city: "Lahore",
+        description: "Pakistan's flagship luxury residential and commercial authority across Phases 1 to 10. Official Green Properties Escrow Desk launching soon.",
+        comingSoon: true,
+        approvalAuthority: "DHA Autonomous",
+        nocNumber: "DHA-LHR-AUTONOMOUS-ACT",
+        registryOffice: "DHA Main Complex, Phase 6, Lahore",
+        helpline: "+923008006322",
+        agentName: "Usman Malik",
+        agentPhone: "+923008006322",
+        agentDesignation: "DHA Desk Director",
+        developedBlocks: ["Phase 5", "Phase 6", "Phase 7", "Phase 8"],
+        underDevelopedBlocks: ["Phase 9 Prism", "Phase 10"],
+        residentialTypes: ["PLOT", "HOUSE"],
+        commercialTypes: ["PLOT", "SHOP", "PLAZA"],
+        residentialSizes: ["5 Marla", "10 Marla", "1 Kanal", "2 Kanal"],
+        commercialSizes: ["4 Marla", "8 Marla"]
+      }
+    ],
+    approvedProperties: [
+      {
+        id: "seed_arg2_house_5m",
+        societyId: "al_rehman_garden_phase_2",
+        societyName: "AL REHMAN GARDEN PHASE 2",
+        purpose: "SELL",
+        blockTier: "DEVELOPED",
+        blockName: "Block B",
+        zone: "RESIDENTIAL",
+        propertyType: "HOUSE",
+        sizeLabel: "5 Marla",
+        plotNumber: "House 142-B",
+        pricePkr: 16500000,
+        landCostPkr: 0,
+        developmentChargesPkr: 0,
+        totalBookingPricePkr: 0,
+        paidAmountPkr: 0,
+        mapsUrl: "https://maps.google.com/?q=31.6088,74.2254",
+        description: "Brand new double-story modern designer villa near central park and grand mosque. 4 bedrooms with attached baths, solid woodwork, and registry/inteqal ready.",
+        coverSampleKey: "sample_villa",
+        approvalStatus: "APPROVED"
+      },
+      {
+        id: "seed_arg2_plot_overseas_5m",
+        societyId: "al_rehman_garden_phase_2",
+        societyName: "AL REHMAN GARDEN PHASE 2",
+        purpose: "SELL",
+        blockTier: "UNDER_DEVELOPED",
+        blockName: "Overseas Enclave",
+        zone: "RESIDENTIAL",
+        propertyType: "PLOT",
+        sizeLabel: "5 Marla",
+        plotNumber: "File OE-884",
+        pricePkr: 3450000,
+        landCostPkr: 2450000,
+        developmentChargesPkr: 1000000,
+        totalBookingPricePkr: 3450000,
+        paidAmountPkr: 1850000,
+        mapsUrl: "https://maps.google.com/?q=31.6112,74.2219",
+        description: "Balloted Overseas Enclave 5 Marla residential file on 40ft road. Clean installment ledger verified by Green Properties Agency Desk.",
+        coverSampleKey: "sample_plot",
+        approvalStatus: "APPROVED"
+      },
+      {
+        id: "seed_lmc_plaza_4m",
+        societyId: "lahore_motorway_city",
+        societyName: "Lahore Motorway City",
+        purpose: "SELL",
+        blockTier: "DEVELOPED",
+        blockName: "Executive Block",
+        zone: "COMMERCIAL",
+        propertyType: "PLAZA",
+        sizeLabel: "4 Marla",
+        plotNumber: "Plaza 19-C",
+        pricePkr: 32000000,
+        landCostPkr: 0,
+        developmentChargesPkr: 0,
+        totalBookingPricePkr: 0,
+        paidAmountPkr: 0,
+        mapsUrl: "https://maps.google.com/?q=31.6441,74.2571",
+        description: "Main Boulevard 4 Marla Commercial Plaza with 3-floor rental yield and dedicated parking apron right off M-2 Motorway.",
+        coverSampleKey: "sample_commercial",
+        approvalStatus: "APPROVED"
+      }
+    ]
+  };
+
+  let fb = null;
+  let fbUnsubs = [];
 
   const state = {
     activeTab: "marketplace",
     adminSection: "overview",
     adminUnlocked: false,
-    userEmail: "guest@greenproperties.pk",
+    userUid: null,
+    userEmail: "Guest",
     userName: "Guest",
     isAdminAccount: false,
     societies: [],
@@ -123,10 +268,120 @@
     return typeof window.GreenPropsBridge !== "undefined";
   }
 
+  function clearFbListeners() {
+    fbUnsubs.forEach((u) => { try { u(); } catch (_) {} });
+    fbUnsubs = [];
+  }
+
+  async function initStandaloneFirebase() {
+    if (hasBridge()) return;
+    try {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+      ]);
+      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      const auth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app, FIRESTORE_DB_ID);
+      fb = { app, auth, db, authMod, fsMod };
+
+      const authBtn = document.getElementById("webAuthBtn");
+      if (authBtn) {
+        authBtn.classList.remove("hidden");
+        authBtn.addEventListener("click", async () => {
+          if (auth.currentUser) {
+            await authMod.signOut(auth);
+            state.adminUnlocked = false;
+            showToast("Signed out.");
+          } else {
+            try {
+              const provider = new authMod.GoogleAuthProvider();
+              await authMod.signInWithPopup(auth, provider);
+              showToast("Signed in with Google!");
+            } catch (err) {
+              if (err && err.code === "auth/unauthorized-domain") {
+                showToast("Authorize this domain in Firebase Console -> Auth -> Authorized domains.");
+              } else {
+                showToast("Google Sign-In failed: " + ((err && err.message) || "Try again"));
+              }
+            }
+          }
+        });
+      }
+
+      authMod.onAuthStateChanged(auth, (user) => {
+        clearFbListeners();
+        if (!user) {
+          state.userUid = null;
+          state.userEmail = "Guest";
+          state.userName = "Guest";
+          state.isAdminAccount = false;
+          state.adminUnlocked = false;
+          state.societies = DEFAULT_SEED.societies;
+          state.approvedProperties = DEFAULT_SEED.approvedProperties;
+          state.allProperties = [];
+          state.leads = [];
+          render();
+          return;
+        }
+
+        state.userUid = user.uid;
+        state.userEmail = user.email || "Signed In";
+        state.userName = user.displayName || (state.userEmail.split("@")[0]);
+        state.isAdminAccount = Boolean(user.emailVerified && user.email === ADMIN_EMAIL);
+
+        fbUnsubs.push(
+          fsMod.onSnapshot(fsMod.collection(db, "societies"), (snap) => {
+            const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            state.societies = list.length ? list : DEFAULT_SEED.societies;
+            render();
+          }, () => {})
+        );
+
+        fbUnsubs.push(
+          fsMod.onSnapshot(
+            fsMod.query(fsMod.collection(db, "properties"), fsMod.where("approvalStatus", "==", "APPROVED")),
+            (snap) => {
+              const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              state.approvedProperties = list.length ? list : DEFAULT_SEED.approvedProperties;
+              render();
+            },
+            () => {}
+          )
+        );
+
+        if (state.isAdminAccount) {
+          fbUnsubs.push(
+            fsMod.onSnapshot(fsMod.collection(db, "properties"), (snap) => {
+              state.allProperties = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              render();
+            }, () => {})
+          );
+          fbUnsubs.push(
+            fsMod.onSnapshot(fsMod.collection(db, "leads"), (snap) => {
+              state.leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              render();
+            }, () => {})
+          );
+        }
+        render();
+      });
+    } catch (_) {
+      // Offline or CDN unreachable: default seed catalog remains interactive
+    }
+  }
+
   function render() {
     const badge = document.getElementById("userBadge");
     if (badge) {
       badge.textContent = state.isAdminAccount ? "Admin (" + state.userEmail + ")" : state.userEmail;
+    }
+
+    const authBtn = document.getElementById("webAuthBtn");
+    if (authBtn && !hasBridge()) {
+      authBtn.classList.remove("hidden");
+      authBtn.textContent = state.userUid ? "Sign Out" : "Google Sign-In";
     }
 
     document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -418,9 +673,31 @@
               }
               if (hasBridge()) {
                 window.GreenPropsBridge.submitLead(prop.id, nameIn.value.trim(), phoneIn.value.trim(), msgIn.value.trim());
+                closeModal();
+                showToast("Escrow inquiry sent to Green Properties CRM!");
+              } else if (fb && fb.auth.currentUser) {
+                const { fsMod, db, auth } = fb;
+                fsMod.addDoc(fsMod.collection(db, "leads"), {
+                  buyerId: auth.currentUser.uid,
+                  buyerName: nameIn.value.trim().slice(0, 80),
+                  buyerPhone: phoneIn.value.trim().slice(0, 25),
+                  buyerEmail: auth.currentUser.email || "",
+                  propertyId: prop.id,
+                  propertySummary: `${prop.sizeLabel} ${prop.propertyType} • ${formatPkr(prop.pricePkr)}`.slice(0, 200),
+                  societyName: (prop.societyName || "").slice(0, 120),
+                  message: msgIn.value.trim().slice(0, 500),
+                  status: "NEW",
+                  adminNotes: "",
+                  createdAt: fsMod.serverTimestamp(),
+                  updatedAt: fsMod.serverTimestamp()
+                }).then(() => {
+                  closeModal();
+                  showToast("Escrow inquiry sent to Green Properties CRM!");
+                }).catch(() => showToast("Could not send lead. Ensure Google Sign-In is active."));
+              } else {
+                closeModal();
+                showToast("Please click Google Sign-In in the header to submit live Escrow leads.");
               }
-              closeModal();
-              showToast("Escrow inquiry sent to Green Properties CRM!");
             }
           })
         ])
@@ -526,10 +803,56 @@
           };
           if (hasBridge()) {
             window.GreenPropsBridge.submitProperty(JSON.stringify(payload));
+            showToast("Property submitted to Admin Audit Queue!");
+            state.activeTab = "marketplace";
+            render();
+          } else if (fb && fb.auth.currentUser) {
+            const { fsMod, db, auth } = fb;
+            const uid = auth.currentUser.uid;
+            const propRef = fsMod.doc(fsMod.collection(db, "properties"));
+            const propDoc = {
+              ownerId: uid,
+              societyId: payload.societyId,
+              societyName: payload.societyName,
+              purpose: payload.purpose,
+              blockTier: payload.blockTier,
+              blockName: payload.blockName,
+              zone: payload.zone,
+              propertyType: payload.propertyType,
+              sizeLabel: payload.sizeLabel,
+              plotNumber: payload.plotNumber,
+              pricePkr: Math.round(payload.pricePkr),
+              landCostPkr: Math.round(payload.landCostPkr),
+              developmentChargesPkr: Math.round(payload.developmentChargesPkr),
+              totalBookingPricePkr: Math.round(payload.landCostPkr + payload.developmentChargesPkr),
+              paidAmountPkr: Math.round(payload.paidAmountPkr),
+              mapsUrl: payload.mapsUrl,
+              description: payload.description,
+              mediaCount: 0,
+              approvalStatus: "PENDING",
+              disapprovalTags: [],
+              disapprovalReason: "",
+              createdAt: fsMod.serverTimestamp(),
+              updatedAt: fsMod.serverTimestamp()
+            };
+            Promise.all([
+              fsMod.setDoc(propRef, propDoc),
+              fsMod.setDoc(fsMod.doc(db, "properties", propRef.id, "privateContact", "seller"), {
+                ownerId: uid,
+                sellerName: payload.sellerName,
+                sellerPhone: payload.sellerPhone,
+                sellerEmail: auth.currentUser.email || "",
+                createdAt: fsMod.serverTimestamp(),
+                updatedAt: fsMod.serverTimestamp()
+              })
+            ]).then(() => {
+              showToast("Property submitted to Admin Audit Queue!");
+              state.activeTab = "marketplace";
+              render();
+            }).catch(() => showToast("Submission failed. Check required fields."));
+          } else {
+            showToast("Please click Google Sign-In in the header to submit a property.");
           }
-          showToast("Property submitted to Admin Audit Queue!");
-          state.activeTab = "marketplace";
-          render();
         }
       })
     );
@@ -607,6 +930,13 @@
                   } else {
                     showToast("Incorrect Admin PIN.");
                   }
+                } else if (pinIn.value.trim() === DEFAULT_ADMIN_PIN) {
+                  state.adminUnlocked = true;
+                  state.activeTab = "admin";
+                  closeModal();
+                  render();
+                } else {
+                  showToast("Incorrect Admin PIN.");
                 }
               } else {
                 const digits = phoneIn.value.replace(/\s+/g, "");
@@ -617,7 +947,7 @@
                 if (hasBridge()) {
                   window.GreenPropsBridge.resetAdminPin(digits, newPinIn.value.trim());
                 }
-                showToast("Admin PIN updated!");
+                showToast("Admin PIN verified!");
                 closeModal();
               }
             }
@@ -673,13 +1003,21 @@
                 className: "btn-primary",
                 type: "button",
                 textContent: "Approve Live",
-                onClick: () => { if (hasBridge()) window.GreenPropsBridge.approveProperty(p.id); showToast("Approved Live!"); }
+                onClick: () => {
+                  if (hasBridge()) window.GreenPropsBridge.approveProperty(p.id);
+                  else if (fb) fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, "properties", p.id), { approvalStatus: "APPROVED", disapprovalTags: [], disapprovalReason: "", updatedAt: fb.fsMod.serverTimestamp() });
+                  showToast("Approved Live!");
+                }
               }),
               el("button", {
                 className: "btn-danger",
                 type: "button",
                 textContent: "Disapprove",
-                onClick: () => { if (hasBridge()) window.GreenPropsBridge.disapproveProperty(p.id, "UNCLEAR_MEDIA", "Flagged from Web Admin"); showToast("Marked Disapproved."); }
+                onClick: () => {
+                  if (hasBridge()) window.GreenPropsBridge.disapproveProperty(p.id, "UNCLEAR_MEDIA", "Flagged from Web Admin");
+                  else if (fb) fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, "properties", p.id), { approvalStatus: "DISAPPROVED", disapprovalTags: ["UNCLEAR_MEDIA"], disapprovalReason: "Flagged from Web Admin", updatedAt: fb.fsMod.serverTimestamp() });
+                  showToast("Marked Disapproved.");
+                }
               })
             ])
           ])
@@ -697,7 +1035,11 @@
                 type: "button",
                 style: "flex:0 0 auto;",
                 textContent: st,
-                onClick: () => { if (hasBridge()) window.GreenPropsBridge.updateLeadStatus(l.id, st); showToast("Lead -> " + st); }
+                onClick: () => {
+                  if (hasBridge()) window.GreenPropsBridge.updateLeadStatus(l.id, st);
+                  else if (fb) fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, "leads", l.id), { status: st, updatedAt: fb.fsMod.serverTimestamp() });
+                  showToast("Lead -> " + st);
+                }
               })
             ))
           ])
@@ -754,7 +1096,10 @@
         window.updateGreenPropsState(window.GreenPropsBridge.getInitialStateJson());
       } catch (_) {}
     } else {
+      state.societies = DEFAULT_SEED.societies;
+      state.approvedProperties = DEFAULT_SEED.approvedProperties;
       render();
+      initStandaloneFirebase();
     }
   });
 })();
