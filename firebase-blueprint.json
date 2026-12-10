@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated buyer, seller, or verified admin user profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string", "description": "Pakistani +92 / 03XX phone number" },
+        "phoneVerified": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["BUYER", "SELLER", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "email", "phoneVerified", "role", "createdAt", "updatedAt"]
+    },
+    "HousingSociety": {
+      "title": "HousingSociety",
+      "description": "Pakistani housing society configuration, credentials, blocks, and assigned desk agent",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "description": { "type": "string" },
+        "comingSoon": { "type": "boolean" },
+        "approvalAuthority": { "type": "string" },
+        "nocNumber": { "type": "string" },
+        "registryOffice": { "type": "string" },
+        "helpline": { "type": "string" },
+        "agentName": { "type": "string" },
+        "agentPhone": { "type": "string" },
+        "agentDesignation": { "type": "string" },
+        "developedBlocks": { "type": "array" },
+        "underDevelopedBlocks": { "type": "array" },
+        "residentialTypes": { "type": "array" },
+        "commercialTypes": { "type": "array" },
+        "residentialSizes": { "type": "array" },
+        "commercialSizes": { "type": "array" },
+        "allowSell": { "type": "boolean" },
+        "allowRent": { "type": "boolean" },
+        "requirePlotNumber": { "type": "boolean" },
+        "showInstallmentBreakdown": { "type": "boolean" },
+        "requireMapPin": { "type": "boolean" },
+        "requirePhotos": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "city", "comingSoon", "approvalAuthority", "developedBlocks", "underDevelopedBlocks", "createdAt", "updatedAt"]
+    },
+    "BlockConfig": {
+      "title": "BlockConfig",
+      "description": "Per-society per-block plot size and flow override configuration",
+      "type": "object",
+      "properties": {
+        "societyId": { "type": "string" },
+        "blockName": { "type": "string" },
+        "tier": { "type": "string", "enum": ["DEVELOPED", "UNDER_DEVELOPED"] },
+        "residentialSizes": { "type": "array" },
+        "commercialSizes": { "type": "array" },
+        "allowRent": { "type": "boolean" },
+        "showInstallmentBreakdown": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["societyId", "blockName", "tier", "residentialSizes", "commercialSizes", "allowRent", "showInstallmentBreakdown", "createdAt", "updatedAt"]
+    },
+    "PropertyListing": {
+      "title": "PropertyListing",
+      "description": "Public escrow-safe property listing without seller phone/identity PII",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "societyId": { "type": "string" },
+        "societyName": { "type": "string" },
+        "purpose": { "type": "string", "enum": ["SELL", "RENT"] },
+        "blockTier": { "type": "string", "enum": ["DEVELOPED", "UNDER_DEVELOPED"] },
+        "blockName": { "type": "string" },
+        "zone": { "type": "string", "enum": ["RESIDENTIAL", "COMMERCIAL"] },
+        "propertyType": { "type": "string", "enum": ["PLOT", "HOUSE", "SHOP", "PLAZA"] },
+        "sizeLabel": { "type": "string" },
+        "plotNumber": { "type": "string" },
+        "pricePkr": { "type": "integer" },
+        "landCostPkr": { "type": "integer" },
+        "developmentChargesPkr": { "type": "integer" },
+        "totalBookingPricePkr": { "type": "integer" },
+        "paidAmountPkr": { "type": "integer" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "mapsUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "mediaCount": { "type": "integer" },
+        "coverSampleKey": { "type": "string" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "DISAPPROVED"] },
+        "disapprovalTags": { "type": "array" },
+        "disapprovalReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "societyId", "societyName", "purpose", "blockTier", "blockName", "zone", "propertyType", "sizeLabel", "pricePkr", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "PropertyMedia": {
+      "title": "PropertyMedia",
+      "description": "Compressed JPEG image payload stored in properties/{id}/media",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "DISAPPROVED"] },
+        "sortOrder": { "type": "integer" },
+        "imageBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "approvalStatus", "sortOrder", "imageBase64", "createdAt"]
+    },
+    "SellerPrivateContact": {
+      "title": "SellerPrivateContact",
+      "description": "Zero-trust isolated seller identity and phone visible only to Admin and listing owner",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerPhone": { "type": "string" },
+        "sellerEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sellerName", "sellerPhone", "createdAt", "updatedAt"]
+    },
+    "EscrowLead": {
+      "title": "EscrowLead",
+      "description": "Buyer interest lead routed exclusively to Green Properties Agency Escrow CRM",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "buyerPhone": { "type": "string" },
+        "buyerEmail": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "propertySummary": { "type": "string" },
+        "societyName": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEW", "CONTACTED", "VIEWING_SCHEDULED", "DEAL_IN_PROGRESS", "CLOSED"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "buyerName", "buyerPhone", "propertyId", "propertySummary", "societyName", "status", "createdAt", "updatedAt"]
+    },
+    "AdminSecurityConfig": {
+      "title": "AdminSecurityConfig",
+      "description": "Admin security PIN hash and official recovery phone configuration",
+      "type": "object",
+      "properties": {
+        "pinHash": { "type": "string" },
+        "recoveryPhone": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pinHash", "recoveryPhone", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated by UID and Admin"
+    },
+    "/societies/{societyId}": {
+      "schema": { "$ref": "#/entities/HousingSociety" },
+      "description": "Verified housing societies directory"
+    },
+    "/blockConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/BlockConfig" },
+      "description": "Per-society block override configurations"
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyListing" },
+      "description": "Escrow-safe property listings"
+    },
+    "/properties/{propertyId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/PropertyMedia" },
+      "description": "Compressed JPEG property photos"
+    },
+    "/properties/{propertyId}/privateContact/{contactId}": {
+      "schema": { "$ref": "#/entities/SellerPrivateContact" },
+      "description": "Private seller phone and identity isolated from public listings"
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/EscrowLead" },
+      "description": "Buyer interest leads for Agency Escrow CRM"
+    },
+    "/adminSecurity/{docId}": {
+      "schema": { "$ref": "#/entities/AdminSecurityConfig" },
+      "description": "Admin PIN and recovery phone config"
+    }
+  }
+}

@@ -1,0 +1,402 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'greenproperties800@gmail.com';
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringListBounded(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isTimestampValid(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'phoneVerified', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'displayName', 'email', 'phone', 'phoneVerified', 'role', 'createdAt', 'updatedAt']) &&
+        isStringBounded(data.userId, 1, 128) &&
+        isStringBounded(data.displayName, 1, 80) &&
+        isStringBounded(data.email, 3, 120) &&
+        (!('phone' in data) || isStringBounded(data.phone, 0, 25)) &&
+        data.phoneVerified is bool &&
+        data.role in ['BUYER', 'SELLER', 'ADMIN'] &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidSociety(data) {
+      return data.keys().hasAll([
+          'name', 'city', 'description', 'comingSoon', 'approvalAuthority',
+          'nocNumber', 'registryOffice', 'helpline', 'agentName', 'agentPhone',
+          'agentDesignation', 'developedBlocks', 'underDevelopedBlocks',
+          'residentialTypes', 'commercialTypes', 'residentialSizes', 'commercialSizes',
+          'allowSell', 'allowRent', 'requirePlotNumber', 'showInstallmentBreakdown',
+          'requireMapPin', 'requirePhotos', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'city', 'description', 'comingSoon', 'approvalAuthority',
+          'nocNumber', 'registryOffice', 'helpline', 'agentName', 'agentPhone',
+          'agentDesignation', 'developedBlocks', 'underDevelopedBlocks',
+          'residentialTypes', 'commercialTypes', 'residentialSizes', 'commercialSizes',
+          'allowSell', 'allowRent', 'requirePlotNumber', 'showInstallmentBreakdown',
+          'requireMapPin', 'requirePhotos', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringBounded(data.name, 2, 120) &&
+        isStringBounded(data.city, 2, 60) &&
+        isStringBounded(data.description, 0, 1000) &&
+        data.comingSoon is bool &&
+        isStringBounded(data.approvalAuthority, 2, 60) &&
+        isStringBounded(data.nocNumber, 0, 80) &&
+        isStringBounded(data.registryOffice, 0, 200) &&
+        isStringBounded(data.helpline, 0, 30) &&
+        isStringBounded(data.agentName, 0, 80) &&
+        isStringBounded(data.agentPhone, 0, 30) &&
+        isStringBounded(data.agentDesignation, 0, 80) &&
+        isStringListBounded(data.developedBlocks, 50) &&
+        isStringListBounded(data.underDevelopedBlocks, 50) &&
+        isStringListBounded(data.residentialTypes, 10) &&
+        isStringListBounded(data.commercialTypes, 10) &&
+        isStringListBounded(data.residentialSizes, 25) &&
+        isStringListBounded(data.commercialSizes, 25) &&
+        data.allowSell is bool &&
+        data.allowRent is bool &&
+        data.requirePlotNumber is bool &&
+        data.showInstallmentBreakdown is bool &&
+        data.requireMapPin is bool &&
+        data.requirePhotos is bool &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidBlockConfig(data) {
+      return data.keys().hasAll([
+          'societyId', 'blockName', 'tier', 'residentialSizes', 'commercialSizes',
+          'allowRent', 'showInstallmentBreakdown', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'societyId', 'blockName', 'tier', 'residentialSizes', 'commercialSizes',
+          'allowRent', 'showInstallmentBreakdown', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringBounded(data.societyId, 1, 128) &&
+        isStringBounded(data.blockName, 1, 80) &&
+        data.tier in ['DEVELOPED', 'UNDER_DEVELOPED'] &&
+        isStringListBounded(data.residentialSizes, 25) &&
+        isStringListBounded(data.commercialSizes, 25) &&
+        data.allowRent is bool &&
+        data.showInstallmentBreakdown is bool &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidProperty(data) {
+      return data.keys().hasAll([
+          'ownerId', 'societyId', 'societyName', 'purpose', 'blockTier', 'blockName',
+          'zone', 'propertyType', 'sizeLabel', 'plotNumber', 'pricePkr',
+          'landCostPkr', 'developmentChargesPkr', 'totalBookingPricePkr', 'paidAmountPkr',
+          'mapsUrl', 'description', 'mediaCount', 'approvalStatus',
+          'disapprovalTags', 'disapprovalReason', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'societyId', 'societyName', 'purpose', 'blockTier', 'blockName',
+          'zone', 'propertyType', 'sizeLabel', 'plotNumber', 'pricePkr',
+          'landCostPkr', 'developmentChargesPkr', 'totalBookingPricePkr', 'paidAmountPkr',
+          'latitude', 'longitude', 'mapsUrl', 'description', 'mediaCount', 'coverSampleKey',
+          'approvalStatus', 'disapprovalTags', 'disapprovalReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringBounded(data.ownerId, 1, 128) &&
+        isStringBounded(data.societyId, 1, 128) &&
+        isStringBounded(data.societyName, 1, 120) &&
+        data.purpose in ['SELL', 'RENT'] &&
+        data.blockTier in ['DEVELOPED', 'UNDER_DEVELOPED'] &&
+        isStringBounded(data.blockName, 1, 80) &&
+        data.zone in ['RESIDENTIAL', 'COMMERCIAL'] &&
+        data.propertyType in ['PLOT', 'HOUSE', 'SHOP', 'PLAZA'] &&
+        !(data.purpose == 'RENT' && data.propertyType == 'PLOT') &&
+        isStringBounded(data.sizeLabel, 1, 40) &&
+        isStringBounded(data.plotNumber, 0, 40) &&
+        data.pricePkr is int && data.pricePkr >= 0 &&
+        data.landCostPkr is int && data.landCostPkr >= 0 &&
+        data.developmentChargesPkr is int && data.developmentChargesPkr >= 0 &&
+        data.totalBookingPricePkr is int && data.totalBookingPricePkr >= 0 &&
+        data.paidAmountPkr is int && data.paidAmountPkr >= 0 &&
+        (!('latitude' in data) || (data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0)) &&
+        (!('longitude' in data) || (data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0)) &&
+        isStringBounded(data.mapsUrl, 0, 300) &&
+        isStringBounded(data.description, 0, 2000) &&
+        data.mediaCount is int && data.mediaCount >= 0 && data.mediaCount <= 5 &&
+        (!('coverSampleKey' in data) || isStringBounded(data.coverSampleKey, 0, 80)) &&
+        data.approvalStatus in ['PENDING', 'APPROVED', 'DISAPPROVED'] &&
+        isStringListBounded(data.disapprovalTags, 10) &&
+        isStringBounded(data.disapprovalReason, 0, 500) &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidPropertyMedia(data) {
+      return data.keys().hasAll(['ownerId', 'approvalStatus', 'sortOrder', 'imageBase64', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'approvalStatus', 'sortOrder', 'imageBase64', 'createdAt']) &&
+        isStringBounded(data.ownerId, 1, 128) &&
+        data.approvalStatus in ['PENDING', 'APPROVED', 'DISAPPROVED'] &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 4 &&
+        isStringBounded(data.imageBase64, 1, 450000) &&
+        isTimestampValid(data.createdAt);
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['ownerId', 'sellerName', 'sellerPhone', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'sellerName', 'sellerPhone', 'sellerEmail', 'createdAt', 'updatedAt']) &&
+        isStringBounded(data.ownerId, 1, 128) &&
+        isStringBounded(data.sellerName, 1, 80) &&
+        isStringBounded(data.sellerPhone, 5, 25) &&
+        (!('sellerEmail' in data) || isStringBounded(data.sellerEmail, 0, 120)) &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'buyerId', 'buyerName', 'buyerPhone', 'propertyId',
+          'propertySummary', 'societyName', 'message', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'buyerId', 'buyerName', 'buyerPhone', 'buyerEmail', 'propertyId',
+          'propertySummary', 'societyName', 'message', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isStringBounded(data.buyerId, 1, 128) &&
+        isStringBounded(data.buyerName, 1, 80) &&
+        isStringBounded(data.buyerPhone, 5, 25) &&
+        (!('buyerEmail' in data) || isStringBounded(data.buyerEmail, 0, 120)) &&
+        isStringBounded(data.propertyId, 1, 128) &&
+        isStringBounded(data.propertySummary, 1, 200) &&
+        isStringBounded(data.societyName, 1, 120) &&
+        isStringBounded(data.message, 0, 500) &&
+        data.status in ['NEW', 'CONTACTED', 'VIEWING_SCHEDULED', 'DEAL_IN_PROGRESS', 'CLOSED'] &&
+        isStringBounded(data.adminNotes, 0, 500) &&
+        isTimestampValid(data.createdAt) &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    function isValidAdminSecurity(data) {
+      return data.keys().hasAll(['pinHash', 'recoveryPhone', 'updatedAt']) &&
+        data.keys().hasOnly(['pinHash', 'recoveryPhone', 'updatedAt']) &&
+        isStringBounded(data.pinHash, 64, 64) &&
+        data.recoveryPhone == '+923008006322' &&
+        isTimestampValid(data.updatedAt);
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        (isAdmin() || incoming().role in ['BUYER', 'SELLER']);
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().role in ['BUYER', 'SELLER'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'phoneVerified', 'role', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /societies/{societyId} {
+      allow get: if isSignedIn() && isValidId(societyId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(societyId) && isValidSociety(incoming());
+      allow update: if isAdmin() && isValidId(societyId) && isValidSociety(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(societyId);
+    }
+
+    match /blockConfigs/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(configId) && isValidBlockConfig(incoming()) &&
+        exists(/databases/$(database)/documents/societies/$(incoming().societyId));
+      allow update: if isAdmin() && isValidId(configId) && isValidBlockConfig(incoming()) &&
+        incoming().societyId == existing().societyId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /properties/{propertyId} {
+      allow get: if isSignedIn() && isValidId(propertyId) && (
+        isAdmin() ||
+        existing().approvalStatus == 'APPROVED' ||
+        existing().ownerId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.approvalStatus == 'APPROVED' ||
+        resource.data.ownerId == request.auth.uid
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        exists(/databases/$(database)/documents/societies/$(incoming().societyId)) &&
+        (
+          isAdmin() ||
+          (
+            incoming().ownerId == request.auth.uid &&
+            incoming().approvalStatus == 'PENDING' &&
+            incoming().disapprovalTags.size() == 0 &&
+            incoming().disapprovalReason == ''
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().approvalStatus != 'APPROVED' &&
+            incoming().approvalStatus == 'PENDING' &&
+            incoming().disapprovalTags.size() == 0 &&
+            incoming().disapprovalReason == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'plotNumber', 'pricePkr', 'landCostPkr', 'developmentChargesPkr',
+              'totalBookingPricePkr', 'paidAmountPkr', 'latitude', 'longitude',
+              'mapsUrl', 'description', 'mediaCount', 'approvalStatus',
+              'disapprovalTags', 'disapprovalReason', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(propertyId) && (
+        isAdmin() ||
+        (existing().ownerId == request.auth.uid && existing().approvalStatus != 'APPROVED')
+      );
+
+      match /media/{mediaId} {
+        allow get: if isSignedIn() && isValidId(propertyId) && isValidId(mediaId) && (
+          isAdmin() ||
+          existing().approvalStatus == 'APPROVED' ||
+          existing().ownerId == request.auth.uid
+        );
+
+        allow list: if isSignedIn() && (
+          isAdmin() ||
+          resource.data.approvalStatus == 'APPROVED' ||
+          resource.data.ownerId == request.auth.uid
+        );
+
+        allow create: if isSignedIn() && isValidId(propertyId) && isValidId(mediaId) &&
+          isValidPropertyMedia(incoming()) &&
+          (
+            isAdmin() ||
+            (incoming().ownerId == request.auth.uid && incoming().approvalStatus == 'PENDING')
+          );
+
+        allow update: if isAdmin() && isValidId(propertyId) && isValidId(mediaId) &&
+          isValidPropertyMedia(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt;
+
+        allow delete: if isSignedIn() && isValidId(propertyId) && isValidId(mediaId) && (
+          isAdmin() ||
+          existing().ownerId == request.auth.uid
+        );
+      }
+
+      match /privateContact/{contactId} {
+        allow get: if isSignedIn() && isValidId(propertyId) && contactId == 'seller' && (
+          isAdmin() ||
+          existing().ownerId == request.auth.uid
+        );
+        allow list: if isAdmin();
+        allow create: if isSignedIn() && isValidId(propertyId) && contactId == 'seller' &&
+          isValidPrivateContact(incoming()) &&
+          (isAdmin() || incoming().ownerId == request.auth.uid);
+        allow update: if isSignedIn() && isValidId(propertyId) && contactId == 'seller' &&
+          isValidPrivateContact(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          (isAdmin() || existing().ownerId == request.auth.uid);
+        allow delete: if isAdmin() && isValidId(propertyId) && contactId == 'seller';
+      }
+    }
+
+    match /leads/{leadId} {
+      allow get: if isSignedIn() && isValidId(leadId) && (
+        isAdmin() ||
+        existing().buyerId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.buyerId == request.auth.uid
+      );
+      allow create: if isSignedIn() && isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().buyerId == request.auth.uid &&
+        incoming().status == 'NEW' &&
+        incoming().adminNotes == '' &&
+        exists(/databases/$(database)/documents/properties/$(incoming().propertyId));
+      allow update: if isAdmin() && isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().buyerId == existing().buyerId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    match /adminSecurity/{docId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && docId == 'config' && isValidAdminSecurity(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}
